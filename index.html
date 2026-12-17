@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>christmas_tree.py — ASCII Christmas Tree</title>
 <meta name="description" content="A rotating 3D ASCII Christmas tree built with Python: thousands of glowing glyphs, a golden garland spiral, twinkling lights, gifts, snow and a pixel Santa flying by.">
+<meta name="theme-color" content="#05070f">
+<meta property="og:title" content="ASCII Christmas Tree">
+<meta property="og:description" content="Rotating 3D ASCII Christmas tree with gift pile, pixel Santa, countdown and wish wall.">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <style>
 /* ============================================================
@@ -56,8 +60,6 @@ button { cursor: pointer; }
   background: var(--panel-2); color: var(--green);
   border: 1px solid var(--line); border-bottom: none;
 }
-.tab.dim { color: var(--dim); background: transparent; border-color: transparent; }
-.run-badge { color: var(--dim); }
 .gift-counter { margin-left: auto; color: var(--dim); }
 .gift-counter b { color: var(--gold); }
 
@@ -72,7 +74,7 @@ button { cursor: pointer; }
   background: radial-gradient(ellipse 90% 80% at 50% 38%, #0a1430 0%, var(--bg) 72%);
   overflow: hidden;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none;
 }
 .scene:active { cursor: grabbing; }
 #treeCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -105,10 +107,7 @@ button { cursor: pointer; }
 }
 .bubble.show { opacity: 1; transform: translate(-50%, -130%) scale(1); }
 
-.kw { color: var(--pink); }
 .fn { color: var(--green); }
-.str { color: #a5e075; }
-.num { color: var(--orange); }
 .cm { color: #54688c; font-style: italic; }
 
 /* ---------- Controls ---------- */
@@ -129,14 +128,8 @@ button { cursor: pointer; }
 .btn-red { color: #ff8b96; }
 .btn-gold { color: var(--gold); }
 .btn-blue { color: var(--cyan); }
-.hint { text-align: center; padding: 13px 16px 4px; color: var(--dim); font-size: 13px; }
 
 /* ---------- Lower panels ---------- */
-.lower {
-  max-width: 1020px; margin: 0 auto;
-  padding: 34px 18px 10px;
-  display: grid; gap: 20px;
-}
 .panel {
   background: var(--panel); border: 1px solid var(--line);
   border-radius: 10px; padding: 24px 24px 20px;
@@ -180,7 +173,6 @@ button { cursor: pointer; }
 .wish-card .who { color: var(--gold); font-weight: 700; margin-bottom: 5px; font-size: 14px; }
 .wish-card p { color: #aebdd8; line-height: 1.55; font-size: 14px; overflow-wrap: anywhere; }
 
-footer { text-align: center; padding: 28px 16px 38px; font-size: 13.5px; }
 
 /* ---------- Modal ---------- */
 .modal-backdrop {
@@ -204,9 +196,7 @@ footer { text-align: center; padding: 28px 16px 38px; font-size: 13.5px; }
 
 @media (max-width: 700px) {
   .stage { height: 94vh; min-height: 600px; }
-  .code { font-size: 12px; }
-  .run-badge, .tab.dim { display: none; }
-  .btn { padding: 11px 16px; font-size: 13.5px; }
+  .run-badge,   .btn { padding: 11px 16px; font-size: 13.5px; }
   .count-grid { gap: 8px; }
   .panel { padding: 19px 16px 16px; }
 }
@@ -274,7 +264,6 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
   gap: 9px; padding: 0; flex: 0 0 auto;
 }
 .side-panel .controls .btn { padding: 12px 8px; font-size: 13.5px; }
-.side-panel .controls .btn:last-child { grid-column: 1 / -1; }
 .side-panel .wish-section {
   flex: 1 1 auto; min-height: 0;
   display: flex; flex-direction: column;
@@ -323,7 +312,7 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
   .side-panel .wish-form {
     flex-direction: row; flex-wrap: nowrap; margin-top: 9px;
   }
-  .side-panel .wish-form input { padding: 9px 11px; font-size: 13px; min-width: 0; }
+  .side-panel .wish-form input { padding: 9px 11px; font-size: 16px; min-width: 0; }
   #wishName { flex: 0 1 34%; } #wishText { flex: 1 1 auto; }
   .side-panel .wish-wall {
     display: flex; overflow-x: auto; overflow-y: hidden;
@@ -335,6 +324,13 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
   .scene-title h1 { font-size: clamp(21px, 6vw, 32px); }
 }
 
+.fs-btn { margin-left: auto; background: transparent; border: 1px solid var(--line);
+  color: var(--dim); border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit; }
+.fs-btn:hover { color: #eafff0; border-color: var(--green); }
+.fs-btn + .gift-counter { margin-left: 12px; }
+
+@media (max-width: 560px) { .dots { display: none; } }
+
 </style>
 </head>
 <body>
@@ -342,6 +338,7 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
 <header class="topbar">
   <span class="dots" aria-hidden="true"><i class="d-red"></i><i class="d-yellow"></i><i class="d-green"></i></span>
   <span class="tab active">🎄 ASCII Christmas Tree</span>
+  <button class="fs-btn" id="fullscreenBtn" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
   <span class="gift-counter">gifts&nbsp;<b id="giftCount">8</b></span>
 </header>
 
@@ -381,13 +378,14 @@ body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; 
       <button class="btn btn-red" id="dropGiftBtn">🎁 Santa: Drop Gift</button>
       <button class="btn btn-gold" id="jingleBtn">🔔 Jingle Bells</button>
       <button class="btn btn-blue" id="snowBtn">❄ Snow Storm</button>
+      <button class="btn" id="resetGiftsBtn">🧹 Reset Gifts</button>
     </section>
 
     <div class="panel wish-section">
       <h2>santa.<span class="fn">make_wish</span>(you) <span class="cm"># wish wall</span></h2>
       <form id="wishForm" class="wish-form">
-        <input type="text" id="wishName" maxlength="40" placeholder="name = 'tomar naam'" required>
-        <input type="text" id="wishText" maxlength="160" placeholder="wish = 'tomar Christmas wish...'" required>
+        <input type="text" id="wishName" maxlength="40" aria-label="Your name" placeholder="name = 'tomar naam'" required>
+        <input type="text" id="wishText" maxlength="160" aria-label="Your Christmas wish" placeholder="wish = 'tomar Christmas wish...'" required>
         <button type="submit" class="btn btn-red">▶ Run</button>
       </form>
       <p class="wish-status" id="wishStatus" role="status"></p>
@@ -433,7 +431,7 @@ const GOLDS = ["#b97f06", "#e8a93d", "#ffd93d", "#fff3b0"];
 
 let W = 0, H = 0, DPR = 1;
 let angle = 0.6;
-let paused = false;
+let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let storm = false;
 let growthStart = performance.now();
 let giftsDelivered = 8;
@@ -512,40 +510,49 @@ makeSnow();
 
 /* ---------- pixel Santa sprite ---------- */
 const PALETTE = {
-  R: "#d62828", W: "#ffffff", S: "#ffd9b8", B: "#96622f",
-  D: "#3a2410", G: "#ffd93d", g: "#2e7d4f", N: "#ff2e3e",
+  R: "#d62828", r: "#8f1d22", W: "#ffffff", S: "#ffd9b8", P: "#ffb3a0",
+  B: "#96622f", b: "#6f4520", D: "#3a2410", K: "#1a120b",
+  G: "#ffd93d", g: "#2e7d4f", N: "#ff2e3e", T: "#22b8cf",
 };
 const SLEIGH = [
-  "     gggg     RRRR              ",
-  "    gggggg   RRRRRR             ",
-  "   ggGGggg  RRWWWWWW            ",
-  "  gggggggg  WWWSSSSW            ",
-  "  ggggggg   WSSSSSSW    W       ",
-  "   ggggg     WWWWWW   RR        ",
-  "    gggg    RRRRRRRRR           ",
-  "           RRWWRRRRR            ",
-  "           RRRRRRRRR            ",
-  "  RRRRRRRRRRRRRRRRRRRR          ",
-  " RRRRRRRRRRRRRRRRRRRRRR         ",
-  "  RRRGGRRRGGRRRGGRRRRR          ",
-  "   RRRRRRRRRRRRRRRRR            ",
-  "    GGGGGGGGGGGGGGGGG   G       ",
-  "  GG                 GGG        ",
+  "      TTT       RRRR                ",
+  "     TGGGT     RRRRRR       W       ",
+  "    gggggg    RRWWWWWW    WW       ",
+  "   gGggggGg   WWWSSSSW   WW        ",
+  "  gggggggg    WSKSSSW  WW          ",
+  "  ggggggg     WWWPPWW RR           ",
+  "   ggggg       WWWWWWRRR           ",
+  "    gggg      RRRRRRRRR            ",
+  "             RRWWGRRRR             ",
+  "  rRRRRRRRRRRRRRRRRRRRRR           ",
+  " rRRGGRRRGGRRRGGRRRRRRRr  G        ",
+  "  RRRRRRRRRRRRRRRRRRRRR            ",
+  "   rrrrrrrrrrrrrrrrrrr             ",
+  "    GGGGGGGGGGGGGGGGG              ",
 ];
-const DEER = [
-  "                B   B   ",
-  "               B B B B  ",
-  "                BBB     ",
-  "               BBBBB    ",
-  "              BBBBBBBN  ",
-  "   BBBBBBBBBBRRBBBB     ",
-  "  BBBBBBBBBBBRRG        ",
-  "  BBWWBBBBBBB           ",
-  "   BBBBBBBBB            ",
-  "   B  B    B  B         ",
-  "  B    B  B    B        ",
-  " BB     BB    BB        ",
+/* harness anchor = red collar + gold bell at column 16, row 6 */
+const DEER_BODY = [
+  "                  B   B   ",
+  "                 B B B B  ",
+  "                  BBBB    ",
+  "                 BBBBBB   ",
+  "                BBBBBBBN  ",
+  "   BBBBBBBBBBBBRRBBB      ",
+  "  BBBBBBBBBBBBRGRB        ",
+  "  BBWWBBBBBBBB            ",
+  "   BBBBBBBBBB             ",
 ];
+const DEER_A = [...DEER_BODY,
+  "   B  B     B   B         ",
+  "  B    B   B     B        ",
+  " BB     BB       BB       ",
+];
+const DEER_B = [...DEER_BODY,
+  "    B B    B B            ",
+  "     BB     BB            ",
+  "    B  B   B  B           ",
+];
+const DEER_ANCHOR = { col: 16, row: 6 };
 function drawSprite(rows, x, y, s, alpha = 1) {
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -562,7 +569,6 @@ function drawSprite(rows, x, y, s, alpha = 1) {
 }
 const santa = { x: -340, speed: 62 };
 let fallingGifts = [];
-const GIFT_COLORS = ["#e64980", "#4dabf7", "#3ec97e", "#ffd93d", "#ff4757"];
 
 /* ---------- pretty gift boxes (pile up, never disappear) ---------- */
 const GIFT_STYLES = [
@@ -587,6 +593,21 @@ let placedGifts = [
   { dx: -0.145, w: 70,  h: 52, lift: 60, ...GIFT_STYLES[6] },
   { dx:  0.105, w: 72,  h: 54, lift: 64, ...GIFT_STYLES[7] },
 ];
+const INITIAL_GIFTS = placedGifts.map((g) => ({ ...g }));
+const GIFT_KEY = "ascii-christmas-gift-pile";
+function saveGiftPile() {
+  try { localStorage.setItem(GIFT_KEY, JSON.stringify(placedGifts.slice(-60))); } catch (e) {}
+}
+try {
+  const savedPile = JSON.parse(localStorage.getItem(GIFT_KEY) || "null");
+  if (Array.isArray(savedPile) && savedPile.length >= INITIAL_GIFTS.length &&
+      savedPile.every((g) => [g.dx, g.w, g.h, g.lift].every(Number.isFinite) && g.color && g.ribbon)) {
+    placedGifts = savedPile;
+    giftsDelivered = savedPile.length;
+    document.getElementById("giftCount").textContent = giftsDelivered;
+    document.getElementById("hudGifts").textContent = giftsDelivered;
+  }
+} catch (e) { /* fresh pile */ }
 let giftRects = [];
 let landingSparkles = [];
 let animTime = 0;
@@ -701,6 +722,10 @@ function stackLiftAt(dx, w) {
     const overlap = Math.abs(g.dx - dx) * W < (g.w + w) * u * 0.36;
     if (overlap) lift = Math.max(lift, g.lift + g.h - 6);
   }
+  for (const g of fallingGifts) {
+    const overlap = Math.abs(g.targetDx - dx) * W < (g.w + w) * u * 0.36;
+    if (overlap) lift = Math.max(lift, g.lift + g.h - 6);
+  }
   return lift;
 }
 
@@ -715,7 +740,7 @@ resize();
 window.addEventListener("resize", resize);
 
 /* ---------- sound ---------- */
-let audioCtx = null, musicOn = false, musicTimer = null;
+let audioCtx = null;
 function tone(freq, dur = 0.24, type = "triangle", vol = 0.11, delay = 0) {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -727,7 +752,9 @@ function tone(freq, dur = 0.24, type = "triangle", vol = 0.11, delay = 0) {
     gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
     osc.connect(gain).connect(audioCtx.destination);
     osc.start(t); osc.stop(t + dur + 0.02);
+    return { osc, gain };
   } catch (e) { /* optional */ }
+  return null;
 }
 const hoHoHo = () => [392, 330, 262].forEach((n, i) => tone(n, 0.24, "triangle", 0.15, i * 0.19));
 const JINGLE = [
@@ -736,14 +763,27 @@ const JINGLE = [
   [698,1],[698,1],[698,1.5],[698,.5],[698,1],[659,1],[659,1],
   [659,1],[587,1],[587,1],[659,1],[587,2],[784,2],
 ];
+let jingleNodes = [], jingleTimer = null;
+function stopJingle() {
+  jingleNodes.forEach((n) => { try { n.osc.stop(); } catch (e) {} });
+  jingleNodes = [];
+  clearTimeout(jingleTimer); jingleTimer = null;
+  const btn = document.getElementById("jingleBtn");
+  if (btn) btn.textContent = "🔔 Jingle Bells";
+}
 function playJingle() {
+  if (jingleTimer) { stopJingle(); return; }   // click again = stop
   let t = 0;
   JINGLE.forEach(([note, beats]) => {
-    tone(note, 0.34, "triangle", 0.12, t);
-    tone(note * 2, 0.2, "sine", 0.04, t);
+    const a = tone(note, 0.34, "triangle", 0.12, t);
+    const b = tone(note * 2, 0.2, "sine", 0.04, t);
+    if (a) jingleNodes.push(a);
+    if (b) jingleNodes.push(b);
     t += beats * 0.27;
   });
-  return t * 1000;
+  const btn = document.getElementById("jingleBtn");
+  if (btn) btn.textContent = "⏹ Stop Music";
+  jingleTimer = setTimeout(stopJingle, t * 1000 + 400);
 }
 
 /* ---------- main render loop ---------- */
@@ -836,7 +876,7 @@ function frame(now) {
     if (p.kind === "light") {
       ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(time * 2.4 + p.phase));
       ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color; ctx.shadowBlur = 9;
+      ctx.shadowColor = p.color; ctx.shadowBlur = W < 700 ? 0 : 9;
       ctx.fillText("•", px[i], py[i]);
       ctx.shadowBlur = 0;
     } else if (p.kind === "garland") {
@@ -943,21 +983,66 @@ function frame(now) {
       santa.x - 14 - i * 22, santaY + 34 * s * 0.4 + Math.sin(time * 5 + i) * 6);
   }
   ctx.globalAlpha = 1;
-  /* reins */
-  ctx.strokeStyle = "rgba(160,110,60,.9)"; ctx.lineWidth = 1.8;
+  /* upgraded sleigh: golden runner swoosh + lantern glow */
+  ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = Math.max(2, s * 0.85);
+  ctx.lineCap = "round";
+  ctx.shadowColor = "#ffd93d"; ctx.shadowBlur = 10;
   ctx.beginPath();
-  ctx.moveTo(santa.x + 31 * s, santaY + 9 * s);
-  ctx.quadraticCurveTo(santa.x + 52 * s, santaY + 2 * s, santa.x + 71 * s, santaY + 6 * s);
-  ctx.moveTo(santa.x + 31 * s, santaY + 11 * s);
-  ctx.quadraticCurveTo(santa.x + 58 * s, santaY + 12 * s, santa.x + 88 * s, santaY + 13 * s);
+  ctx.moveTo(santa.x + 1 * s, santaY + 17.5 * s);
+  ctx.quadraticCurveTo(santa.x + 18 * s, santaY + 19.5 * s, santa.x + 33 * s, santaY + 16.5 * s);
+  ctx.quadraticCurveTo(santa.x + 38 * s, santaY + 15 * s, santa.x + 37.5 * s, santaY + 11.5 * s);
   ctx.stroke();
-  drawSprite(DEER, santa.x + 58 * s, santaY - 15 * s - deerBob, s * 0.86, 0.92);
-  drawSprite(DEER, santa.x + 76 * s, santaY + 1 * s + deerBob, s, 1);
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(255,217,61,.85)"; ctx.lineWidth = Math.max(1.4, s * 0.55);
+  ctx.beginPath();
+  ctx.moveTo(santa.x + 7 * s, santaY + 13.5 * s); ctx.lineTo(santa.x + 6 * s, santaY + 17.8 * s);
+  ctx.moveTo(santa.x + 24 * s, santaY + 13.5 * s); ctx.lineTo(santa.x + 25 * s, santaY + 18.2 * s);
+  ctx.stroke();
+  const lanternX = santa.x + 36.5 * s, lanternY = santaY + 10.5 * s;
+  const lampGlow = ctx.createRadialGradient(lanternX, lanternY, 1, lanternX, lanternY, 13 * s);
+  lampGlow.addColorStop(0, "rgba(255,233,168,.85)");
+  lampGlow.addColorStop(1, "rgba(255,217,61,0)");
+  ctx.fillStyle = lampGlow;
+  ctx.beginPath(); ctx.arc(lanternX, lanternY, 13 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#fff3bf";
+  ctx.beginPath(); ctx.arc(lanternX, lanternY, Math.max(2.2, s * 1.05), 0, Math.PI * 2); ctx.fill();
+
+  /* reindeer positions — ropes end exactly on each collar anchor */
+  const deerBack = { x: santa.x + 54 * s, y: santaY - 13 * s - deerBob, s: s * 0.88, alpha: 0.92 };
+  const deerFront = { x: santa.x + 78 * s, y: santaY + 2 * s + deerBob, s, alpha: 1 };
+  const handX = santa.x + 29 * s, handY = santaY + 8 * s;
+  const anchorOf = (d) => ({
+    x: d.x + DEER_ANCHOR.col * d.s,
+    y: d.y + DEER_ANCHOR.row * d.s,
+  });
+  /* reins: Santa's hand -> each reindeer's collar (two straps per deer) */
+  for (const d of [deerBack, deerFront]) {
+    const a = anchorOf(d);
+    ctx.strokeStyle = "rgba(196,138,74,.95)";
+    ctx.lineWidth = Math.max(1.6, s * 0.62);
+    ctx.beginPath();
+    ctx.moveTo(handX, handY);
+    ctx.quadraticCurveTo((handX + a.x) / 2, Math.min(handY, a.y) - 4 * s, a.x, a.y);
+    ctx.moveTo(handX, handY + 2.2 * s);
+    ctx.quadraticCurveTo((handX + a.x) / 2, Math.max(handY, a.y) + 3 * s, a.x - 1.5 * d.s, a.y + 2 * d.s);
+    ctx.stroke();
+  }
+  const gallop = Math.floor(time * 7) % 2 === 0;
+  drawSprite(gallop ? DEER_A : DEER_B, deerBack.x, deerBack.y, deerBack.s, deerBack.alpha);
+  drawSprite(gallop ? DEER_B : DEER_A, deerFront.x, deerFront.y, deerFront.s, deerFront.alpha);
+  /* golden harness rings where the ropes attach */
+  for (const d of [deerBack, deerFront]) {
+    const a = anchorOf(d);
+    ctx.strokeStyle = "#ffd93d"; ctx.lineWidth = Math.max(1.6, s * 0.6);
+    ctx.shadowColor = "#ffd93d"; ctx.shadowBlur = 7;
+    ctx.beginPath(); ctx.arc(a.x, a.y + d.s * 0.5, Math.max(2.4, d.s * 1.15), 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
   drawSprite(SLEIGH, santa.x, santaY, s, 1);
-  santa.rect = { x: santa.x, y: santaY - 16 * s, w: 104 * s, h: 34 * s };
+  santa.rect = { x: santa.x, y: santaY - 16 * s, w: 118 * s, h: 38 * s };
   if (bubble.classList.contains("show")) {
-    bubble.style.left = (santa.x + 20 * s) + "px";
-    bubble.style.top = santaY + "px";
+    bubble.style.left = Math.max(bubble.offsetWidth / 2 + 8, Math.min(W - bubble.offsetWidth / 2 - 8, santa.x + 20 * s)) + "px";
+    bubble.style.top = Math.max(72, santaY) + "px";
   }
 
   /* falling gifts: land on top of the pile and stay there */
@@ -974,6 +1059,7 @@ function frame(now) {
         color: g.color, ribbon: g.ribbon, pattern: g.pattern,
       });
       giftsDelivered += 1;
+      saveGiftPile();
       document.getElementById("giftCount").textContent = giftsDelivered;
       document.getElementById("hudGifts").textContent = giftsDelivered;
       landingSparkles.push({ x: targetX, y: landBottom - g.h * gu * 0.5, t: 0 });
@@ -1021,6 +1107,10 @@ function showBubble(text) {
   bubble._t = setTimeout(() => bubble.classList.remove("show"), 2200);
 }
 function dropGift() {
+  if (placedGifts.length + fallingGifts.length >= 60) {
+    showBubble("Pile full! Reset Gifts dao");
+    return;
+  }
   const s = Math.max(2.1, Math.min(3.9, W / 330));
   const style = GIFT_STYLES[(Math.random() * GIFT_STYLES.length) | 0];
   const w = 62 + Math.random() * 34;
@@ -1028,14 +1118,15 @@ function dropGift() {
   /* pick a random landing spot over the pile; prefer lower stacks
      so the pile spreads out instead of growing into the tree */
   let best = null;
-  for (let i = 0; i < 7; i++) {
-    const dx = (Math.random() * 2 - 1) * 0.33;
+  const maxLift = (H * 0.36) / giftScale();
+  for (let i = 0; i < 9; i++) {
+    const dx = (Math.random() * 2 - 1) * 0.38;
     const lift = stackLiftAt(dx, w);
-    const score = lift + Math.random() * 90;
+    const score = lift + Math.random() * 90 + (lift > maxLift ? 10000 : 0);
     if (!best || score < best.score) best = { dx, lift, score };
   }
   fallingGifts.push({
-    x: santa.x + 16 * s, y: H * 0.13 + 16 * s,
+    x: Math.max(36, Math.min(W - 36, santa.x + 16 * s)), y: H * 0.13 + 16 * s,
     vy: 24, phase: Math.random() * 6,
     targetDx: best.dx, lift: best.lift, w, h, ...style,
   });
@@ -1053,6 +1144,7 @@ window.addEventListener("pointermove", (e) => {
   dragMoved += Math.abs(dx);
   angle += dx * 0.008;
 });
+window.addEventListener("pointercancel", () => { dragging = false; });
 window.addEventListener("pointerup", (e) => {
   if (!dragging) return;
   dragging = false;
@@ -1074,7 +1166,9 @@ document.getElementById("regrowBtn").addEventListener("click", () => {
   growthStart = performance.now();
   tone(523, 0.2, "triangle", 0.1); tone(784, 0.24, "triangle", 0.1, 0.13);
 });
-document.getElementById("pauseBtn").addEventListener("click", (e) => {
+const pauseBtn = document.getElementById("pauseBtn");
+if (paused) pauseBtn.textContent = "▶ Resume Rotation";
+pauseBtn.addEventListener("click", (e) => {
   paused = !paused;
   e.currentTarget.textContent = paused ? "▶ Resume Rotation" : "❚❚ Pause Rotation";
 });
@@ -1091,6 +1185,16 @@ document.getElementById("snowBtn").addEventListener("click", (e) => {
   e.currentTarget.textContent = storm ? "❄ Calm the Snow" : "❄ Snow Storm";
   makeSnow();
 });
+const resetBtn = document.getElementById("resetGiftsBtn");
+if (resetBtn) resetBtn.addEventListener("click", () => {
+  placedGifts = INITIAL_GIFTS.map((g) => ({ ...g }));
+  fallingGifts = [];
+  giftsDelivered = INITIAL_GIFTS.length;
+  document.getElementById("giftCount").textContent = giftsDelivered;
+  document.getElementById("hudGifts").textContent = giftsDelivered;
+  saveGiftPile();
+  showBubble("Gift pile reset!");
+});
 
 /* ---------- gift surprise (static list) ---------- */
 const backdrop = document.getElementById("modalBackdrop");
@@ -1100,6 +1204,7 @@ function openGift() {
     document.getElementById("modalTitle").textContent = gift.name + "!";
     document.getElementById("modalText").textContent = gift.message;
     backdrop.hidden = false;
+    document.getElementById("modalClose").focus();
     [659, 784, 988, 1319].forEach((n, i) => tone(n, 0.26, "triangle", 0.11, i * 0.12));
   };
   const GIFTS = [
@@ -1132,6 +1237,10 @@ function tickCountdown() {
   set("cdHours", pad(Math.floor(diff / 3600000) % 24));
   set("cdMins", pad(Math.floor(diff / 60000) % 60));
   set("cdSecs", pad(Math.floor(diff / 1000) % 60));
+  const cdTitle = document.querySelector(".cd-title");
+  if (cdTitle) cdTitle.textContent =
+    (now.getMonth() === 11 && now.getDate() === 25)
+      ? "🎄 Merry Christmas!" : "🎄 Christmas Countdown";
 }
 tickCountdown();
 setInterval(tickCountdown, 1000);
@@ -1158,7 +1267,7 @@ const WISH_KEY = "ascii-christmas-wishes";
 function loadLocalWishes() {
   try {
     const saved = JSON.parse(localStorage.getItem(WISH_KEY) || "[]");
-    if (Array.isArray(saved) && saved.length) return saved;
+    if (Array.isArray(saved) && saved.length) return saved.slice(-60);
   } catch (e) { /* ignore */ }
   return [{ name: "Santa", wish: "Merry Christmas to everyone! Ho ho ho!" }];
 }
@@ -1175,11 +1284,27 @@ if (wishForm) {
     try { localStorage.setItem(WISH_KEY, JSON.stringify(wishes.slice(-60))); } catch (e) { /* ignore */ }
     renderWishes(wishes);
     wishStatus.textContent = "# wish delivered! santa is happy *";
+    clearTimeout(wishStatus._t);
+    wishStatus._t = setTimeout(() => { wishStatus.textContent = ""; }, 4500);
     document.getElementById("wishText").value = "";
     showBubble("Wish peyechi, " + name + "!");
     hoHoHo();
   });
 }
+
+document.addEventListener("keydown", (e) => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowLeft") angle -= 0.28;
+  if (e.key === "ArrowRight") angle += 0.28;
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopJingle();
+});
+const fsBtn = document.getElementById("fullscreenBtn");
+if (fsBtn) fsBtn.addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else document.documentElement.requestFullscreen().catch(() => {});
+});
 
 setTimeout(() => showBubble("Ho Ho Ho! Merry Christmas!"), 1100);
 
