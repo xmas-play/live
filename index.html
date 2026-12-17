@@ -218,6 +218,123 @@ footer { text-align: center; padding: 28px 16px 38px; font-size: 13.5px; }
   }
 }
 
+/* ---------- Full first-screen layout: scene + side panel ---------- */
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.topbar { flex: 0 0 auto; }
+.layout {
+  flex: 1 1 auto; min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 348px;
+}
+.stage { height: auto; min-height: 0; border-bottom: none; }
+.scene { height: 100%; }
+.hud { bottom: 16px; left: 16px; }
+
+.side-panel {
+  min-height: 0;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 16px;
+  background: linear-gradient(180deg, #0a0e1a, #070b16);
+  border-left: 1px solid var(--line);
+  overflow: hidden;
+}
+.countdown-side {
+  background: rgba(7, 11, 22, .72);
+  border: 1px solid rgba(61, 255, 122, .38);
+  border-radius: 16px;
+  padding: 13px 14px 14px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45), 0 0 24px rgba(61,255,122,.14);
+  text-align: center;
+  flex: 0 0 auto;
+}
+.cd-title {
+  font-size: 12.5px; font-weight: 700; letter-spacing: .14em;
+  color: #ffe9a8; text-transform: uppercase; margin-bottom: 10px;
+  text-shadow: 0 0 12px rgba(255,217,61,.55);
+}
+.countdown-side .count-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 7px; margin-top: 0;
+}
+.countdown-side .count-card {
+  background: rgba(5, 8, 15, .9);
+  border: 1px solid rgba(61,255,122,.30);
+  border-radius: 11px; padding: 9px 2px 7px;
+}
+.countdown-side .count-card strong {
+  font-size: 28px; color: var(--green);
+  text-shadow: 0 0 14px rgba(61,255,122,.65);
+}
+.countdown-side .count-card span {
+  font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+}
+.side-panel .controls {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 9px; padding: 0; flex: 0 0 auto;
+}
+.side-panel .controls .btn { padding: 12px 8px; font-size: 13.5px; }
+.side-panel .controls .btn:last-child { grid-column: 1 / -1; }
+.side-panel .wish-section {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 16px;
+}
+.side-panel .wish-section h2 { font-size: 16.5px; }
+.side-panel .wish-form { flex-direction: column; margin-top: 13px; gap: 9px; }
+.side-panel .wish-form input { width: 100%; padding: 11px 14px; }
+.side-panel .wish-status { min-height: 19px; margin-top: 8px; }
+.side-panel .wish-wall {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto;
+  grid-template-columns: 1fr;
+  align-content: start;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #1c2742 transparent;
+}
+.side-footer { flex: 0 0 auto; text-align: center; font-size: 12px; }
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .side-panel {
+    border-left: none; border-top: 1px solid var(--line);
+    padding: 11px 12px;
+    gap: 10px;
+    max-height: 46dvh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "count controls"
+      "wish wish";
+  }
+  .countdown-side { grid-area: count; padding: 9px 10px 10px; }
+  .cd-title { font-size: 10.5px; margin-bottom: 7px; }
+  .countdown-side .count-card strong { font-size: 20px; }
+  .side-panel .controls { grid-area: controls; gap: 7px; }
+  .side-panel .controls .btn { padding: 9px 5px; font-size: 12px; }
+  .side-panel .wish-section {
+    grid-area: wish; padding: 11px 13px;
+  }
+  .side-panel .wish-section h2 { font-size: 14.5px; }
+  .side-panel .wish-form {
+    flex-direction: row; flex-wrap: nowrap; margin-top: 9px;
+  }
+  .side-panel .wish-form input { padding: 9px 11px; font-size: 13px; min-width: 0; }
+  #wishName { flex: 0 1 34%; } #wishText { flex: 1 1 auto; }
+  .side-panel .wish-wall {
+    display: flex; overflow-x: auto; overflow-y: hidden;
+    gap: 9px; padding-bottom: 4px;
+  }
+  .side-panel .wish-card { flex: 0 0 190px; }
+  .side-footer { display: none; }
+  .hud { bottom: 12px; left: 12px; font-size: 11.5px; }
+  .scene-title h1 { font-size: clamp(21px, 6vw, 32px); }
+}
+
 </style>
 </head>
 <body>
@@ -225,49 +342,46 @@ footer { text-align: center; padding: 28px 16px 38px; font-size: 13.5px; }
 <header class="topbar">
   <span class="dots" aria-hidden="true"><i class="d-red"></i><i class="d-yellow"></i><i class="d-green"></i></span>
   <span class="tab active">🎄 ASCII Christmas Tree</span>
-  <span class="gift-counter">gifts&nbsp;<b id="giftCount">6</b></span>
+  <span class="gift-counter">gifts&nbsp;<b id="giftCount">8</b></span>
 </header>
 
-<main>
-  <!-- ============ ASCII SCENE ============ -->
+<main class="layout">
+  <!-- ============ ASCII SCENE (gift box shoho pura tree) ============ -->
   <section class="stage" id="stage">
     <div class="scene" id="scene">
       <canvas id="treeCanvas" aria-label="Rotating ASCII Christmas tree"></canvas>
       <div class="hud" id="hud" aria-hidden="true">
         <div>christmas_tree</div>
         <div><span id="hudAngle">0°</span>&nbsp;&nbsp;lights 105</div>
-        <div><span id="hudPoints">0</span>&nbsp;&nbsp;gifts <span id="hudGifts">6</span></div>
+        <div><span id="hudPoints">0</span>&nbsp;&nbsp;gifts <span id="hudGifts">8</span></div>
       </div>
       <div class="scene-title" aria-hidden="true">
         <h1>MERRY CHRISTMAS</h1>
-        <p>// ascii point cloud · drag to rotate · santa ke click koro</p>
+        <p>// drag to rotate · santa ke click koro · gift box click korle surprise</p>
       </div>
       <div class="bubble" id="santaBubble">Ho Ho Ho!</div>
     </div>
-
   </section>
 
-  <!-- ============ CONTROLS ============ -->
-  <section class="controls" aria-label="Controls">
-    <button class="btn btn-green" id="regrowBtn">↻ Regrow Tree</button>
-    <button class="btn" id="pauseBtn">❚❚ Pause Rotation</button>
-    <button class="btn btn-red" id="dropGiftBtn">🎁 Santa: Drop Gift</button>
-    <button class="btn btn-gold" id="jingleBtn">🔔 Jingle Bells</button>
-    <button class="btn btn-blue" id="snowBtn">❄ Snow Storm</button>
-  </section>
-  <p class="hint">// tip: tree ta drag kore ghurao · Santa ke click korle gift fele dey · gift box click korle surprise</p>
-
-  <!-- ============ COUNTDOWN + WISH ============ -->
-  <section class="lower">
-    <div class="panel countdown">
-      <h2><span class="kw">while</span> not christmas: <span class="cm"># countdown</span></h2>
+  <!-- ============ SIDE PANEL: countdown + buttons + wish ============ -->
+  <aside class="side-panel">
+    <div class="countdown-side" aria-label="Christmas countdown">
+      <div class="cd-title">🎄 Christmas Countdown</div>
       <div class="count-grid">
         <div class="count-card"><strong id="cdDays">–</strong><span>days</span></div>
         <div class="count-card"><strong id="cdHours">–</strong><span>hours</span></div>
-        <div class="count-card"><strong id="cdMins">–</strong><span>minutes</span></div>
-        <div class="count-card"><strong id="cdSecs">–</strong><span>seconds</span></div>
+        <div class="count-card"><strong id="cdMins">–</strong><span>mins</span></div>
+        <div class="count-card"><strong id="cdSecs">–</strong><span>secs</span></div>
       </div>
     </div>
+
+    <section class="controls" aria-label="Controls">
+      <button class="btn btn-green" id="regrowBtn">↻ Regrow Tree</button>
+      <button class="btn" id="pauseBtn">❚❚ Pause Rotation</button>
+      <button class="btn btn-red" id="dropGiftBtn">🎁 Santa: Drop Gift</button>
+      <button class="btn btn-gold" id="jingleBtn">🔔 Jingle Bells</button>
+      <button class="btn btn-blue" id="snowBtn">❄ Snow Storm</button>
+    </section>
 
     <div class="panel wish-section">
       <h2>santa.<span class="fn">make_wish</span>(you) <span class="cm"># wish wall</span></h2>
@@ -279,12 +393,10 @@ footer { text-align: center; padding: 28px 16px 38px; font-size: 13.5px; }
       <p class="wish-status" id="wishStatus" role="status"></p>
       <div class="wish-wall" id="wishWall"></div>
     </div>
-  </section>
-</main>
 
-<footer>
-  <p><span class="cm"># made with python · ascii art · merry christmas &amp; happy new year</span></p>
-</footer>
+    <p class="side-footer"><span class="cm"># merry christmas &amp; happy new year</span></p>
+  </aside>
+</main>
 
 <div class="modal-backdrop" id="modalBackdrop" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -324,7 +436,7 @@ let angle = 0.6;
 let paused = false;
 let storm = false;
 let growthStart = performance.now();
-let giftsDelivered = 6;
+let giftsDelivered = 8;
 let lastHud = 0;
 
 /* ---------- point cloud ---------- */
@@ -452,31 +564,144 @@ const santa = { x: -340, speed: 62 };
 let fallingGifts = [];
 const GIFT_COLORS = ["#e64980", "#4dabf7", "#3ec97e", "#ffd93d", "#ff4757"];
 
-/* ---------- ASCII gifts at the base ---------- */
-const baseGifts = [
-  { dx: -0.30, w: 9, h: 7, color: "#ff4757", ribbon: "#ffd93d" },
-  { dx: -0.19, w: 7, h: 6, color: "#4dd8ff", ribbon: "#ffffff" },
-  { dx: -0.07, w: 10, h: 8, color: "#3ec97e", ribbon: "#ff4757" },
-  { dx: 0.06, w: 7, h: 6, color: "#ff7edb", ribbon: "#ffffff" },
-  { dx: 0.16, w: 9, h: 7, color: "#ffd93d", ribbon: "#e64980" },
-  { dx: 0.27, w: 7, h: 5, color: "#b197fc", ribbon: "#ffd93d" },
+/* ---------- pretty gift boxes (pile up, never disappear) ---------- */
+const GIFT_STYLES = [
+  { color: "#ff4757", ribbon: "#ffd93d", pattern: "dots" },
+  { color: "#4dabf7", ribbon: "#ffffff", pattern: "stars" },
+  { color: "#3ec97e", ribbon: "#ff4757", pattern: "stripes" },
+  { color: "#ff7edb", ribbon: "#ffffff", pattern: "dots" },
+  { color: "#ffd93d", ribbon: "#e64980", pattern: "stars" },
+  { color: "#9775fa", ribbon: "#ffd93d", pattern: "stripes" },
+  { color: "#ff922b", ribbon: "#fff3bf", pattern: "dots" },
+  { color: "#22b8cf", ribbon: "#ffe066", pattern: "stars" },
+];
+/* dx = centre offset from tree centre (fraction of width),
+   lift = how high its bottom sits above the ground (px, pre-scale) */
+let placedGifts = [
+  { dx: -0.315, w: 92,  h: 66, lift: 0,  ...GIFT_STYLES[0] },
+  { dx: -0.205, w: 76,  h: 58, lift: 0,  ...GIFT_STYLES[1] },
+  { dx: -0.085, w: 104, h: 74, lift: 0,  ...GIFT_STYLES[2] },
+  { dx:  0.045, w: 80,  h: 60, lift: 0,  ...GIFT_STYLES[3] },
+  { dx:  0.165, w: 94,  h: 68, lift: 0,  ...GIFT_STYLES[4] },
+  { dx:  0.285, w: 74,  h: 56, lift: 0,  ...GIFT_STYLES[5] },
+  { dx: -0.145, w: 70,  h: 52, lift: 60, ...GIFT_STYLES[6] },
+  { dx:  0.105, w: 72,  h: 54, lift: 64, ...GIFT_STYLES[7] },
 ];
 let giftRects = [];
-function drawAsciiGift(cx, baseY, gw, gh, cell, color, ribbon) {
-  const x0 = cx - (gw * cell) / 2;
-  const y0 = baseY - gh * cell;
-  ctx.font = `700 ${cell * 1.25}px "DejaVu Sans Mono", monospace`;
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (let r = 0; r < gh; r++) {
-    for (let c = 0; c < gw; c++) {
-      const isRibbon = c === (gw >> 1) || r === 1;
-      ctx.fillStyle = isRibbon ? ribbon : color;
-      const glyph = r === 0 ? (c === (gw >> 1) - 1 || c === (gw >> 1) + 1 ? "*" : " ")
-        : isRibbon ? "+" : "#";
-      if (glyph !== " ") ctx.fillText(glyph, x0 + c * cell + cell / 2, y0 + r * cell + cell / 2);
-    }
+let landingSparkles = [];
+let animTime = 0;
+
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.max(0, Math.min(255, (n >> 16) + amt));
+  const g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));
+  const b = Math.max(0, Math.min(255, (n & 255) + amt));
+  return `rgb(${r},${g},${b})`;
+}
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function drawPrettyGift(cxPx, bottomY, w, h, style, phase = 0) {
+  const x = cxPx - w / 2, y = bottomY - h;
+  const lidH = h * 0.24, ribW = Math.max(9, w * 0.17);
+  /* soft shadow */
+  ctx.globalAlpha = 0.35; ctx.fillStyle = "#000";
+  ctx.beginPath(); ctx.ellipse(cxPx, bottomY + 5, w * 0.56, 7, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+  /* body with gradient */
+  const grad = ctx.createLinearGradient(x, y, x, bottomY);
+  grad.addColorStop(0, shade(style.color, 42));
+  grad.addColorStop(0.45, style.color);
+  grad.addColorStop(1, shade(style.color, -48));
+  rr(x, y + lidH * 0.55, w, h - lidH * 0.55, 7);
+  ctx.fillStyle = grad; ctx.fill();
+  /* wrapping pattern, clipped to body */
+  ctx.save();
+  rr(x, y + lidH * 0.55, w, h - lidH * 0.55, 7); ctx.clip();
+  ctx.fillStyle = "rgba(255,255,255,.28)";
+  if (style.pattern === "dots") {
+    for (let ry = y + lidH + 8; ry < bottomY - 4; ry += 17)
+      for (let rx = x + 9; rx < x + w - 4; rx += 19) {
+        ctx.beginPath(); ctx.arc(rx + ((ry / 17 | 0) % 2) * 8, ry, 3.1, 0, Math.PI * 2); ctx.fill();
+      }
+  } else if (style.pattern === "stripes") {
+    ctx.save(); ctx.translate(cxPx, bottomY); ctx.rotate(-0.5);
+    for (let rx = -w; rx < w; rx += 22) ctx.fillRect(rx, -h * 1.4, 8, h * 1.5);
+    ctx.restore();
+  } else {
+    ctx.font = `700 ${Math.max(11, w * 0.16)}px "DejaVu Sans Mono", monospace`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let ry = y + lidH + 12; ry < bottomY - 5; ry += 21)
+      for (let rx = x + 13; rx < x + w - 6; rx += 25)
+        ctx.fillText("*", rx + ((ry / 21 | 0) % 2) * 11, ry);
   }
-  return { x: x0, y: y0, w: gw * cell, h: gh * cell };
+  /* side shading */
+  const side = ctx.createLinearGradient(x, 0, x + w, 0);
+  side.addColorStop(0, "rgba(0,0,0,.28)");
+  side.addColorStop(0.25, "rgba(0,0,0,0)");
+  side.addColorStop(0.8, "rgba(0,0,0,0)");
+  side.addColorStop(1, "rgba(0,0,0,.32)");
+  ctx.fillStyle = side; ctx.fillRect(x, y, w, h);
+  ctx.restore();
+  /* vertical ribbon */
+  const ribGrad = ctx.createLinearGradient(cxPx - ribW / 2, 0, cxPx + ribW / 2, 0);
+  ribGrad.addColorStop(0, shade(style.ribbon, -38));
+  ribGrad.addColorStop(0.5, shade(style.ribbon, 30));
+  ribGrad.addColorStop(1, shade(style.ribbon, -38));
+  ctx.fillStyle = ribGrad;
+  ctx.fillRect(cxPx - ribW / 2, y + lidH * 0.5, ribW, h - lidH * 0.5);
+  /* lid */
+  const lidGrad = ctx.createLinearGradient(x, y, x, y + lidH);
+  lidGrad.addColorStop(0, shade(style.color, 58));
+  lidGrad.addColorStop(1, shade(style.color, -18));
+  rr(x - w * 0.035, y, w * 1.07, lidH + 4, 7);
+  ctx.fillStyle = lidGrad; ctx.fill();
+  ctx.fillStyle = ribGrad;
+  ctx.fillRect(cxPx - ribW / 2, y, ribW, lidH + 4);
+  /* outline */
+  rr(x - w * 0.035, y, w * 1.07, lidH + 4, 7);
+  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1.4; ctx.stroke();
+  rr(x, y + lidH * 0.55, w, h - lidH * 0.55, 7); ctx.stroke();
+  /* bow: two loops + knot */
+  ctx.fillStyle = ribGrad;
+  for (const dir of [-1, 1]) {
+    ctx.save();
+    ctx.translate(cxPx + dir * ribW * 0.85, y - 3);
+    ctx.rotate(dir * -0.55);
+    ctx.beginPath(); ctx.ellipse(0, 0, ribW * 0.95, ribW * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(cxPx, y - 3, ribW * 0.42, 0, Math.PI * 2);
+  ctx.fillStyle = shade(style.ribbon, 18); ctx.fill(); ctx.stroke();
+  /* twinkling sparkle */
+  const tw = 0.5 + 0.5 * Math.sin(animTime * 3.2 + phase);
+  if (tw > 0.72) {
+    ctx.globalAlpha = (tw - 0.72) * 3;
+    ctx.fillStyle = "#fff8d6";
+    ctx.font = `700 ${13 + tw * 6}px "DejaVu Sans Mono", monospace`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("+", x + w * 0.82, y + h * 0.3);
+    ctx.globalAlpha = 1;
+  }
+  return { x: x - w * 0.035, y: y - ribW, w: w * 1.07, h: h + ribW };
+}
+function giftScale() { return Math.max(0.58, Math.min(1.12, W / 880)); }
+/* how high a new gift landing at dx would sit: on top of whatever it overlaps */
+function stackLiftAt(dx, w) {
+  const u = giftScale();
+  let lift = 0;
+  for (const g of placedGifts) {
+    const overlap = Math.abs(g.dx - dx) * W < (g.w + w) * u * 0.36;
+    if (overlap) lift = Math.max(lift, g.lift + g.h - 6);
+  }
+  return lift;
 }
 
 /* ---------- sizing ---------- */
@@ -527,6 +752,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - prev) / 1000);
   prev = now;
   const time = now / 1000;
+  animTime = time;
   if (!paused && !dragging) angle += dt * 0.38;
 
   const growth = Math.min(1, Math.max(0, (now - growthStart - 350) / 2150));
@@ -672,17 +898,35 @@ function frame(now) {
   ctx.shadowColor = "#ffd93d"; ctx.shadowBlur = 22;
   ctx.fill(); ctx.shadowBlur = 0;
 
-  /* gifts at the base */
+  /* gift pile at the base (dropped gifts stay here forever) */
   giftRects = [];
-  const cell = Math.max(7, Math.min(12, W / 95));
-  for (const g of baseGifts) {
+  const gu = giftScale();
+  const groundY = baseY + 16;
+  const sortedGifts = [...placedGifts].sort((a, b) => a.lift - b.lift);
+  for (const g of sortedGifts) {
     const gx = cx + g.dx * W;
     /* faint reflection */
-    ctx.globalAlpha = 0.16; ctx.fillStyle = g.color;
-    ctx.beginPath(); ctx.ellipse(gx, baseY + 16, g.w * cell * 0.55, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.14; ctx.fillStyle = g.color;
+    ctx.beginPath(); ctx.ellipse(gx, groundY + 8, g.w * gu * 0.55, 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
-    giftRects.push(drawAsciiGift(gx, baseY + 12, g.w, g.h, cell, g.color, g.ribbon));
+    giftRects.push(drawPrettyGift(gx, groundY - g.lift * gu, g.w * gu, g.h * gu, g, g.dx * 20));
   }
+  /* landing sparkle bursts */
+  landingSparkles = landingSparkles.filter((sp) => {
+    sp.t += dt;
+    if (sp.t > 0.7) return false;
+    ctx.globalAlpha = 1 - sp.t / 0.7;
+    ctx.fillStyle = "#ffe9a8";
+    ctx.font = `700 ${15 + sp.t * 22}px "DejaVu Sans Mono", monospace`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + sp.t * 3;
+      ctx.fillText(i % 2 ? "+" : "*",
+        sp.x + Math.cos(a) * sp.t * 62, sp.y + Math.sin(a) * sp.t * 44 - sp.t * 26);
+    }
+    ctx.globalAlpha = 1;
+    return true;
+  });
 
   /* pixel Santa flying */
   santa.x += santa.speed * dt;
@@ -716,20 +960,32 @@ function frame(now) {
     bubble.style.top = santaY + "px";
   }
 
-  /* falling gifts */
+  /* falling gifts: land on top of the pile and stay there */
   fallingGifts = fallingGifts.filter((g) => {
-    g.vy += 260 * dt;
+    g.vy += 300 * dt;
     g.y += g.vy * dt;
-    g.x += Math.sin(time * 4 + g.phase) * 42 * dt;
-    const landY = baseY - 6;
-    if (g.y >= landY) {
+    const targetX = cx + g.targetDx * W;
+    g.x += (targetX - g.x) * Math.min(1, dt * 2.6)
+         + Math.sin(time * 4 + g.phase) * 26 * dt;
+    const landBottom = groundY - g.lift * gu;
+    if (g.y + g.h * gu >= landBottom) {
+      placedGifts.push({
+        dx: g.targetDx, w: g.w, h: g.h, lift: g.lift,
+        color: g.color, ribbon: g.ribbon, pattern: g.pattern,
+      });
       giftsDelivered += 1;
       document.getElementById("giftCount").textContent = giftsDelivered;
       document.getElementById("hudGifts").textContent = giftsDelivered;
+      landingSparkles.push({ x: targetX, y: landBottom - g.h * gu * 0.5, t: 0 });
       tone(880, 0.18, "sine", 0.1); tone(1175, 0.22, "sine", 0.09, 0.12);
       return false;
     }
-    drawAsciiGift(g.x, g.y + 30, 7, 6, 6.5, g.color, "#ffffff");
+    ctx.save();
+    ctx.translate(g.x, g.y + g.h * gu / 2);
+    ctx.rotate(Math.sin(time * 3.4 + g.phase) * 0.16);
+    ctx.translate(-g.x, -(g.y + g.h * gu / 2));
+    drawPrettyGift(g.x, g.y + g.h * gu, g.w * gu, g.h * gu, g, g.phase);
+    ctx.restore();
     return true;
   });
 
@@ -766,12 +1022,23 @@ function showBubble(text) {
 }
 function dropGift() {
   const s = Math.max(2.1, Math.min(3.9, W / 330));
+  const style = GIFT_STYLES[(Math.random() * GIFT_STYLES.length) | 0];
+  const w = 62 + Math.random() * 34;
+  const h = w * (0.68 + Math.random() * 0.14);
+  /* pick a random landing spot over the pile; prefer lower stacks
+     so the pile spreads out instead of growing into the tree */
+  let best = null;
+  for (let i = 0; i < 7; i++) {
+    const dx = (Math.random() * 2 - 1) * 0.33;
+    const lift = stackLiftAt(dx, w);
+    const score = lift + Math.random() * 90;
+    if (!best || score < best.score) best = { dx, lift, score };
+  }
   fallingGifts.push({
-    x: santa.x + 16 * s, y: santa.y ?? H * 0.2,
+    x: santa.x + 16 * s, y: H * 0.13 + 16 * s,
     vy: 24, phase: Math.random() * 6,
-    color: GIFT_COLORS[(Math.random() * GIFT_COLORS.length) | 0],
+    targetDx: best.dx, lift: best.lift, w, h, ...style,
   });
-  fallingGifts[fallingGifts.length - 1].y = H * 0.13 + 16 * s;
   tone(1568, 0.3, "sine", 0.08); tone(2093, 0.24, "sine", 0.05, 0.14);
 }
 
