@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>christmas_tree.py — ASCII Christmas Tree</title>
+<meta name="description" content="A rotating 3D ASCII Christmas tree built with Python: thousands of glowing glyphs, a golden garland spiral, twinkling lights, gifts, snow and a pixel Santa flying by.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <span class="dots" aria-hidden="true"><i class="d-red"></i><i class="d-yellow"></i><i class="d-green"></i></span>
+  <span class="tab active">🎄 ASCII Christmas Tree</span>
+  <span class="gift-counter">gifts&nbsp;<b id="giftCount">6</b></span>
+</header>
+
+<main>
+  <!-- ============ ASCII SCENE ============ -->
+  <section class="stage" id="stage">
+    <div class="scene" id="scene">
+      <canvas id="treeCanvas" aria-label="Rotating ASCII Christmas tree"></canvas>
+      <div class="hud" id="hud" aria-hidden="true">
+        <div>christmas_tree</div>
+        <div><span id="hudAngle">0°</span>&nbsp;&nbsp;lights 105</div>
+        <div><span id="hudPoints">0</span>&nbsp;&nbsp;gifts <span id="hudGifts">6</span></div>
+      </div>
+      <div class="scene-title" aria-hidden="true">
+        <h1>MERRY CHRISTMAS</h1>
+        <p>// ascii point cloud · drag to rotate · santa ke click koro</p>
+      </div>
+      <div class="bubble" id="santaBubble">Ho Ho Ho!</div>
+    </div>
+
+  </section>
+
+  <!-- ============ CONTROLS ============ -->
+  <section class="controls" aria-label="Controls">
+    <button class="btn btn-green" id="regrowBtn">↻ Regrow Tree</button>
+    <button class="btn" id="pauseBtn">❚❚ Pause Rotation</button>
+    <button class="btn btn-red" id="dropGiftBtn">🎁 Santa: Drop Gift</button>
+    <button class="btn btn-gold" id="jingleBtn">🔔 Jingle Bells</button>
+    <button class="btn btn-blue" id="snowBtn">❄ Snow Storm</button>
+  </section>
+  <p class="hint">// tip: tree ta drag kore ghurao · Santa ke click korle gift fele dey · gift box click korle surprise</p>
+
+  <!-- ============ COUNTDOWN + WISH ============ -->
+  <section class="lower">
+    <div class="panel countdown">
+      <h2><span class="kw">while</span> not christmas: <span class="cm"># countdown</span></h2>
+      <div class="count-grid">
+        <div class="count-card"><strong id="cdDays">–</strong><span>days</span></div>
+        <div class="count-card"><strong id="cdHours">–</strong><span>hours</span></div>
+        <div class="count-card"><strong id="cdMins">–</strong><span>minutes</span></div>
+        <div class="count-card"><strong id="cdSecs">–</strong><span>seconds</span></div>
+      </div>
+    </div>
+
+    <div class="panel wish-section">
+      <h2>santa.<span class="fn">make_wish</span>(you) <span class="cm"># wish wall</span></h2>
+      <form id="wishForm" class="wish-form">
+        <input type="text" id="wishName" maxlength="40" placeholder="name = 'tomar naam'" required>
+        <input type="text" id="wishText" maxlength="160" placeholder="wish = 'tomar Christmas wish...'" required>
+        <button type="submit" class="btn btn-red">▶ Run</button>
+      </form>
+      <p class="wish-status" id="wishStatus" role="status"></p>
+      <div class="wish-wall" id="wishWall"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><span class="cm"># made with python · ascii art · merry christmas &amp; happy new year</span></p>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-emoji" id="modalEmoji">🎁</div>
+    <h3 id="modalTitle">Surprise!</h3>
+    <p id="modalText"></p>
+    <button class="btn btn-red" id="modalClose">Thank You, Santa!</button>
+  </div>
+</div>
+
+<script src="static/script.js"></script>
+</body>
+</html>

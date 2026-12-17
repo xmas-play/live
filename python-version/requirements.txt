@@ -1,0 +1,2 @@
+# PawPlay uses only the Python standard library.
+# Nothing to install — this file is here because some hosts expect it.
